@@ -2,8 +2,9 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import engine, Base, get_db
-from app.models import Notes
-from app.schemas import NoteCreate
+from app.models import Notes,Questions
+from app.llm import generate_questions
+from app.schemas import NoteCreate, SubmittedAnswers
 
 app = FastAPI()
 Base.metadata.create_all(bind=engine)
@@ -61,3 +62,57 @@ async def update_note(note_id:int,note:NoteCreate, db: Session = Depends(get_db)
     db.commit()
     db.refresh(db_note)
     return {"message": "Note updated successfully"}
+
+# -----------------generate questions endpoints ----------------
+
+
+@app.post("/notes/{note_id}/generate_questions")
+async def generate_quiz(note_id:int,db: Session = Depends(get_db)):
+    db_note = db.query(Notes).filter(Notes.id == note_id).first()
+
+    if db_note is None:
+        raise HTTPException(status_code=404, detail="Note not found")
+
+    questions = generate_questions(db_note.content)
+
+    for q in questions:
+        db_question = Questions(
+            note_id=note_id,
+            question=q["question"],
+            options=q["options"],
+            answer=q["answer"],
+        )
+        db.add(db_question)
+
+    db.commit()
+    return {"message": "Questions generated successfully", "questions": questions}
+
+
+@app.get("/questions/{note_id}/questions")
+async def get_questions(note_id: int, db: Session = Depends(get_db)):
+    get_db_questions = db.query(Questions).filter(Questions.note_id == note_id).all()
+
+    if not get_db_questions:
+        raise HTTPException(status_code=404, detail="No questions found")
+
+    return get_db_questions
+
+
+@app.post("/quesitons/{question_id}/answer")
+async def submit_answers(question_id:int, submitted_answers:SubmittedAnswers, db: Session = Depends(get_db)):
+    db_question = db.query(Questions).filter(Questions.id == question_id).first()
+
+    if db_question is None:
+        raise HTTPException(status_code=404, detail="Question not found")
+
+
+    if submitted_answers.answer == db_question.answer:
+        return {"message": "Correct answer!"}
+    else:
+        return {"message": "Incorrect answer. correct answer is: " + db_question.answer}
+
+
+
+
+
+
