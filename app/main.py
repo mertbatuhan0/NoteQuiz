@@ -1,20 +1,54 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.database import engine, Base, get_db
+from app.models import Notes
 from app.schemas import NoteCreate
 
 app = FastAPI()
-list_of_notes = []  # Initialize an empty list to store notes
+Base.metadata.create_all(bind=engine)
+
 
 @app.get("/")
 async def read_root():
     return {"NoteCreate": "Welcome to the NoteQuiz API!"}
 
-
 @app.get("/notes")
-async def read_notes():
-   return list_of_notes
+async def read_notes(db: Session = Depends(get_db)):
+    notes = db.query(Notes).all()
+    return notes
 
 
 @app.post("/notes")
-async def create_note(note: NoteCreate):
-    list_of_notes.append(note)
-    return {"NoteCreate": f"Note with title '{note.title}' and content '{note.content}' has been created."}
+async def create_notes(note:NoteCreate, db: Session = Depends(get_db)):
+    db_note = Notes(title=note.title, content=note.content)
+    db.add(db_note)
+    db.commit()
+    db.refresh(db_note)
+    return db_note
+
+
+@app.delete("/notes/{note_id}")
+async def delete_note(note_id: int ,db:Session = Depends(get_db)):
+    db_note = db.query(Notes).filter(Notes.id == note_id).first()
+
+    if db_note is None:
+        raise HTTPException(status_code=404, detail="Note not found")
+
+    db.delete(db_note)
+    db.commit()
+    return {"message": "Note deleted successfully"}
+
+
+@app.put("/notes/{note_id}")
+async def update_note(note_id:int,note:NoteCreate, db: Session = Depends(get_db)):
+    db_note =db.query(Notes).filter(Notes.id == note_id).first()
+
+    if db_note is None:
+        raise HTTPException(status_code=404, detail="Note not found")
+
+    db_note.title = note.title
+    db_note.content = note.content
+    db.commit()
+    db.refresh(db_note)
+    return {"message": "Note updated successfully"}
