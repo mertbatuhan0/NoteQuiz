@@ -8,9 +8,8 @@ This is my learning project as a 2nd year computer science student.
 ## Current status
  
 - [x] FastAPI setup
-- [x] Create and list notes (stored in memory for now)
 - [x] PostgreSQL connection
-- [ ] Save notes to the database
+- [x] Save, list, update, and delete notes in PostgreSQL
 - [ ] Generate quiz questions with an LLM
 - [ ] Authentication and tests
 - [ ] Deployment

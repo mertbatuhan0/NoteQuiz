@@ -18,6 +18,15 @@ async def read_notes(db: Session = Depends(get_db)):
     notes = db.query(Notes).all()
     return notes
 
+@app.get("/notes/{note_id}")
+async def get_note(note_id:int,db: Session = Depends(get_db)):
+    db_note = db.query(Notes).filter(Notes.id == note_id).first()
+
+    if db_note is None:
+        raise HTTPException(status_code=404, detail="Note not found")
+
+    return db_note
+
 
 @app.post("/notes")
 async def create_notes(note:NoteCreate, db: Session = Depends(get_db)):
