@@ -1,7 +1,7 @@
 import datetime
 
 from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON
-from app.database import Base
+from backend.app.database import Base
 
 class Notes(Base):
     __tablename__ = "notes"

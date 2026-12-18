@@ -1,0 +1,31 @@
+
+from pydantic import BaseModel
+
+class NoteCreate(BaseModel):
+    title: str
+    content: str
+
+class NoteUpdate(BaseModel):
+    title: str
+    content: str
+
+class NoteResponse(BaseModel):
+    id: int
+    title: str
+    content: str
+
+    class Config:
+        orm_mode = True
+
+class SubmittedAnswers(BaseModel):
+    answer: str
+
+class QuestionResponse(BaseModel):
+    id: int
+    note_id: int
+    question: str
+    options: list[str]
+    answer: str
+
+    class Config:
+        orm_mode = True
