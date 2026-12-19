@@ -17,6 +17,11 @@ This is a project I am building to ship.
 
 The frontend was built with AI.
 
+
+## Run
+
+uv run uvicorn backend.app.main:app --reload
+
 ## Tech stack
 
 Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Google Gemini, uv, HTML, CSS, JavaScript

@@ -29,3 +29,20 @@ class QuestionResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class UserCreate(BaseModel):
+    username: str
+    mail: str
+    password: str
+
+
+class UserResponse(BaseModel):
+    id: int
+    username: str
+    mail: str
+
+    class Config:
+        from_attributes = True
+
+

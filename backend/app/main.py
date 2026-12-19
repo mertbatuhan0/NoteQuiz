@@ -6,9 +6,9 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from backend.app.database import engine, Base, get_db
-from backend.app.models import Notes,Questions
+from backend.app.models import Notes, Questions, Users
 from backend.app.llm import generate_questions
-from backend.app.schemas import NoteCreate, SubmittedAnswers, NoteUpdate, NoteResponse, QuestionResponse
+from backend.app.schemas import NoteCreate, SubmittedAnswers, NoteUpdate, NoteResponse, QuestionResponse,UserCreate,UserResponse
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
@@ -135,7 +135,6 @@ async def submit_answers(question_id:int, submitted_answers:SubmittedAnswers, db
         return {"message": "Incorrect answer. correct answer is: " + db_question.answer}
 
 
-
-
+# ----------------- Auth ----------------------
 
 
