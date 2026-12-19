@@ -1,4 +1,5 @@
 import json
+import re
 from dotenv import load_dotenv
 from google import genai
 
@@ -13,6 +14,7 @@ Rules:
 - Write the "answer" field as the exact text of the correct option.
 - Write the questions and options in the same language as the user's request.
 - If the user does not specify a number, generate 5 questions.
+- Write math in plain text, for example x^2, integral of 4x^3, sin(x). Do not use LaTeX or backslashes.
 - Return ONLY JSON. Do not add any explanation, title, or ``` markers before or after it.
 
 Format:
@@ -37,7 +39,19 @@ def generate_questions(note_text):
         contents=prompt,
     )
 
-    return json.loads(response.text)
+    return parse_questions(response.text)
+
+
+def parse_questions(text):
+    cleaned = (text or "").strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        repaired = re.sub(r'\\(?!["\\/]|u[0-9a-fA-F]{4})', r"\\\\", cleaned)
+        return json.loads(repaired)
 
 if __name__ == "__main__":
     questions = generate_questions("Hücre zarı, hücreyi dış ortamdan ayıran ve madde geçişini kontrol eden yapıdır.")

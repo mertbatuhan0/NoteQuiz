@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from backend.app.database import engine, Base, get_db
@@ -6,8 +10,24 @@ from backend.app.models import Notes,Questions
 from backend.app.llm import generate_questions
 from backend.app.schemas import NoteCreate, SubmittedAnswers, NoteUpdate, NoteResponse, QuestionResponse
 
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+
 app = FastAPI()
 Base.metadata.create_all(bind=engine)
+app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+
+
+@app.middleware("http")
+async def no_store_api(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/notes") or request.url.path.startswith("/questions"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/app")
+async def serve_app():
+    return FileResponse(FRONTEND_DIR / "index.html")
 
 
 @app.get("/")
@@ -45,6 +65,7 @@ async def delete_note(note_id: int ,db:Session = Depends(get_db)):
     if db_note is None:
         raise HTTPException(status_code=404, detail="Note not found")
 
+    db.query(Questions).filter(Questions.note_id == note_id).delete()
     db.delete(db_note)
     db.commit()
     return {"message": "Note deleted successfully"}
@@ -66,14 +87,17 @@ async def update_note(note_id:int,note:NoteUpdate, db: Session = Depends(get_db)
 # -----------------generate questions endpoints ----------------
 
 
-@app.post("/notes/{note_id}/generate_questions",response_model=QuestionResponse)
+@app.post("/notes/{note_id}/generate_questions",response_model=list[QuestionResponse])
 async def generate_quiz(note_id:int,db: Session = Depends(get_db)):
     db_note = db.query(Notes).filter(Notes.id == note_id).first()
 
     if db_note is None:
         raise HTTPException(status_code=404, detail="Note not found")
 
-    questions = generate_questions(db_note.content)
+    try:
+        questions = generate_questions(db_note.content)
+    except Exception:
+        raise HTTPException(status_code=502, detail="Questions could not be generated")
 
     for q in questions:
         db_question = Questions(
@@ -85,10 +109,11 @@ async def generate_quiz(note_id:int,db: Session = Depends(get_db)):
         db.add(db_question)
 
     db.commit()
-    return {"message": "Questions generated successfully", "questions": questions}
+    saved =  db.query(Questions).filter(Questions.note_id == note_id).all()
+    return saved
 
 
-@app.get("/questions/{note_id}/questions",response_model=QuestionResponse)
+@app.get("/questions/{note_id}/questions",response_model=list[QuestionResponse])
 async def get_questions(note_id: int, db: Session = Depends(get_db)):
     get_db_questions = db.query(Questions).filter(Questions.note_id == note_id).all()
 
@@ -98,7 +123,7 @@ async def get_questions(note_id: int, db: Session = Depends(get_db)):
     return get_db_questions
 
 
-@app.post("/quesitons/{question_id}/answer")
+@app.post("/questions/{question_id}/answer")
 async def submit_answers(question_id:int, submitted_answers:SubmittedAnswers, db: Session = Depends(get_db)):
     db_question = db.query(Questions).filter(Questions.id == question_id).first()
 

@@ -15,7 +15,7 @@ class NoteResponse(BaseModel):
     content: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class SubmittedAnswers(BaseModel):
     answer: str
@@ -28,4 +28,4 @@ class QuestionResponse(BaseModel):
     answer: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True
