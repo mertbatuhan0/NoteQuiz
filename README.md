@@ -3,9 +3,7 @@
 # NoteQuiz
 
 NoteQuiz turns study notes into quiz questions with Gemini.
-This is my learning project as a 2nd year computer science student.
-
-The frontend was built with AI.
+This is a project I am building to ship.
 
 ## Current status
 
@@ -14,9 +12,10 @@ The frontend was built with AI.
 - [x] Save, list, get, update, and delete notes
 - [x] Generate quiz questions from a note with Gemini and save them
 - [x] List questions for a note and check a submitted answer
-- [x] Web interface with light/dark theme and Turkish/English language
 - [ ] Authentication and tests
 - [ ] Deployment
+
+The frontend was built with AI.
 
 ## Tech stack
 
