@@ -5,7 +5,6 @@ const noteStatus = document.getElementById("note-status");
 const quizBox = document.getElementById("quiz");
 const scoreEl = document.getElementById("score");
 const deleteBtn = document.getElementById("delete-note");
-const saveBtn = document.getElementById("save-note");
 const generateBtn = document.getElementById("generate");
 const themeToggle = document.getElementById("theme-toggle");
 const welcome = document.getElementById("welcome");
@@ -25,24 +24,25 @@ const translations = {
     content: "İçerik",
     titlePlaceholder: "Başlığını yaz",
     contentPlaceholder: "Notunu veya sorunu yaz.",
-    save: "Kaydet",
     generate: "Soru üret",
     quizPick: "Bir not seç ve soru üret.",
     welcomeTitle: "Çalışmaya başla",
-    welcomeEmpty: "Soldan yeni not yaz. Kaydet, sonra soru üret.",
+    welcomeEmpty: "Soldan yeni not yaz, sonra soru üret.",
     welcomeContinue: "Kaldığın yerden devam et veya yeni bir not yaz.",
     noNotes: "Henüz not yok",
     notesLoadFailed: "Notlar yüklenemedi",
     deleteNote: "{title} notunu sil",
     deleteFailed: "Not silinemedi.",
-    quizSaveFirst: "Notu kaydet, sonra soru üret.",
+    quizSaveFirst: "Notunu yaz, sonra soru üret.",
     openFailed: "Not açılamadı.",
     noQuestions: "Bu not için henüz soru yok.",
     questionsFailed: "Sorular alınamadı.",
     needTitleContent: "Başlık ve içerik gerekli.",
     saveFailed: "Not kaydedilemedi.",
+    saving: "Kaydediliyor…",
     saved: "Kaydedildi.",
-    saveFirst: "Önce notu kaydet.",
+    saveFirst: "Önce başlık ve içerik yaz.",
+    correctAnswer: "Doğru cevap",
     generating: "Sorular hazırlanıyor…",
     generateFailed: "Sorular üretilemedi.",
     questionsReady: "Sorular hazır.",
@@ -62,24 +62,25 @@ const translations = {
     content: "Content",
     titlePlaceholder: "Write a title",
     contentPlaceholder: "Write your note or question.",
-    save: "Save",
     generate: "Generate questions",
     quizPick: "Select a note and generate questions.",
     welcomeTitle: "Start studying",
-    welcomeEmpty: "Write a new note on the left. Save it, then generate questions.",
+    welcomeEmpty: "Write a new note on the left, then generate questions.",
     welcomeContinue: "Continue where you left off, or write a new note.",
     noNotes: "No notes yet",
     notesLoadFailed: "Notes could not be loaded",
     deleteNote: "Delete {title}",
     deleteFailed: "Note could not be deleted.",
-    quizSaveFirst: "Save the note, then generate questions.",
+    quizSaveFirst: "Write a note, then generate questions.",
     openFailed: "Note could not be opened.",
     noQuestions: "This note has no questions yet.",
     questionsFailed: "Questions could not be loaded.",
     needTitleContent: "Title and content are required.",
     saveFailed: "Note could not be saved.",
+    saving: "Saving…",
     saved: "Saved.",
-    saveFirst: "Save the note first.",
+    saveFirst: "Write a title and content first.",
+    correctAnswer: "Correct answer",
     generating: "Preparing questions…",
     generateFailed: "Questions could not be generated.",
     questionsReady: "Questions are ready.",
@@ -97,6 +98,8 @@ let correct = 0;
 let currentLang = localStorage.getItem("lang") === "en" ? "en" : "tr";
 let statusKey = "";
 let quizMessageKey = "quizPick";
+let saveTimer = null;
+let lastSaved = { title: "", content: "" };
 
 function api(url, options = {}) {
   return fetch(url, { cache: "no-store", ...options });
@@ -154,8 +157,12 @@ function applyLanguage(lang) {
     el.textContent = t("correct");
   });
   document.querySelectorAll(".result.bad").forEach((el) => {
-    el.textContent = t("wrong");
+    el.textContent = wrongResultText(el.dataset.answer || "");
   });
+}
+
+function wrongResultText(answer) {
+  return answer ? `${t("wrong")}\n${t("correctAnswer")}: ${answer}` : t("wrong");
 }
 
 applyTheme(localStorage.getItem("theme") === "dark" ? "dark" : "light");
@@ -262,9 +269,11 @@ function resetQuiz(key) {
 }
 
 function startNewNote() {
+  clearTimeout(saveTimer);
   currentId = null;
   titleInput.value = "";
   contentInput.value = "";
+  lastSaved = { title: "", content: "" };
   deleteBtn.hidden = true;
   setStatus("");
   resetQuiz("quizSaveFirst");
@@ -279,9 +288,11 @@ async function openNote(id) {
     return;
   }
   const note = await response.json();
+  clearTimeout(saveTimer);
   currentId = note.id;
   titleInput.value = note.title;
   contentInput.value = note.content;
+  lastSaved = { title: note.title, content: note.content };
   deleteBtn.hidden = false;
   setStatus("");
   renderNotes();
@@ -340,47 +351,61 @@ async function chooseOption(block, button, questionId, option) {
   });
   const data = await response.json();
   const ok = data.message.startsWith("Correct");
+  const prefix = "Incorrect answer. correct answer is: ";
+  const correctAnswer = data.message.startsWith(prefix) ? data.message.slice(prefix.length) : "";
   block.dataset.done = "1";
   button.classList.add(ok ? "correct" : "wrong");
   const result = block.querySelector(".result");
-  result.textContent = ok ? t("correct") : t("wrong");
+  result.dataset.answer = ok ? "" : correctAnswer;
+  result.textContent = ok ? t("correct") : wrongResultText(correctAnswer);
   result.className = "result " + (ok ? "ok" : "bad");
   answered += 1;
   if (ok) correct += 1;
   updateScore();
 }
 
-saveBtn.addEventListener("click", async () => {
+async function saveNote() {
   const title = titleInput.value.trim();
   const content = contentInput.value.trim();
-  if (!title || !content) {
-    setStatus("needTitleContent");
-    return;
-  }
-  saveBtn.disabled = true;
-  const payload = { title, content };
+  if (!title || !content) return false;
+  if (currentId && title === lastSaved.title && content === lastSaved.content) return true;
+
+  setStatus("saving");
   const response = await api(currentId ? `/notes/${currentId}` : "/notes", {
     method: currentId ? "PUT" : "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ title, content }),
   });
-  saveBtn.disabled = false;
   if (!response.ok) {
     setStatus("saveFailed");
-    return;
+    return false;
   }
   const note = await response.json();
   currentId = note.id;
+  lastSaved = { title: note.title, content: note.content };
   deleteBtn.hidden = false;
   setStatus("saved");
   await loadNotes();
   if (!quizBox.querySelector(".question")) {
     resetQuiz("noQuestions");
   }
-});
+  return true;
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveNote();
+  }, 700);
+}
+
+titleInput.addEventListener("input", scheduleSave);
+contentInput.addEventListener("input", scheduleSave);
 
 generateBtn.addEventListener("click", async () => {
-  if (!currentId) {
+  clearTimeout(saveTimer);
+  const saved = await saveNote();
+  if (!saved || !currentId) {
     setStatus("saveFirst");
     return;
   }

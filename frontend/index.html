@@ -13,7 +13,7 @@
       document.documentElement.lang = "en";
     }
   </script>
-  <link rel="stylesheet" href="/static/style.css?v=29" />
+  <link rel="stylesheet" href="/static/style.css?v=30" />
 </head>
 <body>
   <div class="shell">
@@ -72,11 +72,7 @@
             <textarea id="content" rows="10" placeholder="Notunu veya sorunu yaz." data-i18n-placeholder="contentPlaceholder"></textarea>
           </label>
           <div class="actions">
-            <button class="primary" id="save-note" type="button">
-              <span class="btn-glow" aria-hidden="true"></span>
-              <span class="btn-face" data-i18n="save">Kaydet</span>
-            </button>
-            <button class="secondary" id="generate" type="button">
+            <button class="primary" id="generate" type="button">
               <span class="btn-glow" aria-hidden="true"></span>
               <span class="btn-face" data-i18n="generate">Soru üret</span>
             </button>
@@ -95,11 +91,11 @@
 
       <section class="welcome" id="welcome">
         <h2 data-i18n="welcomeTitle">Çalışmaya başla</h2>
-        <p id="welcome-text">Soldan bir not seç veya yeni not yaz. Kaydet, sonra soru üret.</p>
+        <p id="welcome-text">Soldan bir not seç veya yeni not yaz. Sonra soru üret.</p>
         <div class="recent-notes" id="recent-notes"></div>
       </section>
     </main>
   </div>
-  <script src="/static/app.js?v=19"></script>
+  <script src="/static/app.js?v=20"></script>
 </body>
 </html>

@@ -557,7 +557,7 @@ textarea { resize: vertical; min-height: 180px; }
 .option.correct { border-color: var(--green); background: var(--correct-bg); }
 .option.wrong { border-color: var(--red); background: var(--wrong-bg); }
 
-.result { margin: 8px 0 0; font-size: 13px; }
+.result { margin: 8px 0 0; font-size: 13px; white-space: pre-line; }
 .result.ok { color: var(--green); }
 .result.bad { color: var(--red); }
 
