@@ -11,10 +11,12 @@ from backend.app.llm import generate_questions
 from backend.app.schemas import NoteCreate, SubmittedAnswers, NoteUpdate, NoteResponse, QuestionResponse
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
 
 app = FastAPI()
 Base.metadata.create_all(bind=engine)
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+app.mount("/brand", StaticFiles(directory=DOCS_DIR), name="brand")
 
 
 @app.middleware("http")
@@ -29,10 +31,6 @@ async def no_store_api(request, call_next):
 async def serve_app():
     return FileResponse(FRONTEND_DIR / "index.html")
 
-
-@app.get("/")
-async def read_root():
-    return {"NoteCreate": "Welcome to the NoteQuiz API!"}
 
 @app.get("/notes")
 async def read_notes(db: Session = Depends(get_db)):
