@@ -9,6 +9,7 @@ class Notes(Base):
     title = Column(String(1000), nullable=False)
     content = Column(Text, nullable=False)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
 
 class Questions(Base):

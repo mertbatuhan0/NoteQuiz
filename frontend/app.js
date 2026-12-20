@@ -271,9 +271,44 @@ let currentUser = null;
 let authMode = "login";
 let currentView = "dashboard";
 let authStatusKey = "";
+const TOKEN_KEY = "notequiz_token";
+const USER_KEY = "notequiz_user";
+
+function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function saveSession(token, user) {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+function clearSession() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  currentUser = null;
+}
 
 function api(url, options = {}) {
-  return fetch(url, { cache: "no-store", ...options });
+  const headers = new Headers(options.headers || {});
+  const token = getToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  return fetch(url, { cache: "no-store", ...options, headers }).then((response) => {
+    if (response.status === 401 && !url.startsWith("/users/")) {
+      clearSession();
+      showAuth("login");
+    }
+    return response;
+  });
+}
+
+async function readErrorDetail(response) {
+  try {
+    const data = await response.json();
+    return typeof data.detail === "string" ? data.detail : "";
+  } catch {
+    return "";
+  }
 }
 
 function t(key, vars = {}) {
@@ -320,14 +355,12 @@ function setAuthStatus(key) {
 }
 
 function showLanding() {
-  currentUser = null;
   landing.hidden = false;
   authScreen.hidden = true;
   appShell.hidden = true;
 }
 
 function showAuth(mode = "login") {
-  currentUser = null;
   landing.hidden = true;
   authScreen.hidden = false;
   appShell.hidden = true;
@@ -513,6 +546,11 @@ function escapeHtml(value) {
 
 async function loadNotes() {
   const response = await api("/notes");
+  if (!response.ok) {
+    notes = [];
+    renderNotes();
+    return;
+  }
   notes = await response.json();
   renderNotes();
 }
@@ -667,6 +705,24 @@ async function enterApp(user) {
   await loadNotes();
 }
 
+async function loginUser(username, password) {
+  const response = await api("/users/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!response.ok) {
+    const detail = await readErrorDetail(response);
+    setAuthStatus(detail === "Invalid username or password" ? "invalidLogin" : "loginFailed");
+    return false;
+  }
+  const data = await response.json();
+  saveSession(data.access_token, data.user);
+  loginForm.reset();
+  await enterApp(data.user);
+  return true;
+}
+
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const username = document.getElementById("login-username").value.trim();
@@ -675,8 +731,7 @@ loginForm.addEventListener("submit", async (event) => {
     setAuthStatus("authRequired");
     return;
   }
-  loginForm.reset();
-  await enterApp({ username, mail: "" });
+  await loginUser(username, password);
 });
 
 signupForm.addEventListener("submit", async (event) => {
@@ -688,8 +743,20 @@ signupForm.addEventListener("submit", async (event) => {
     setAuthStatus("signupRequired");
     return;
   }
+  const response = await api("/users/signup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, mail, password }),
+  });
+  if (!response.ok) {
+    const detail = await readErrorDetail(response);
+    if (detail.includes("Username already exists")) setAuthStatus("usernameTaken");
+    else if (detail.includes("Mail already exists")) setAuthStatus("mailTaken");
+    else setAuthStatus("signupFailed");
+    return;
+  }
   signupForm.reset();
-  await enterApp({ username, mail });
+  await loginUser(username, password);
 });
 
 authSwitch.addEventListener("click", () => {
@@ -699,6 +766,7 @@ authSwitch.addEventListener("click", () => {
 document.getElementById("logout").addEventListener("click", () => {
   notes = [];
   currentId = null;
+  clearSession();
   showLanding();
 });
 
@@ -752,5 +820,22 @@ deleteBtn.addEventListener("click", () => {
 
 document.getElementById("new-note").addEventListener("click", startNewNote);
 
+async function restoreSession() {
+  const token = getToken();
+  if (!token) {
+    showLanding();
+    return;
+  }
+  const response = await api("/users/me");
+  if (!response.ok) {
+    clearSession();
+    showLanding();
+    return;
+  }
+  const user = await response.json();
+  saveSession(token, user);
+  await enterApp(user);
+}
+
 applyLanguage(currentLang);
-showLanding();
+restoreSession();
