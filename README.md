@@ -1,5 +1,10 @@
 ![NoteQuiz banner](docs/banner.svg?v=6)
 
+
+![Status](https://img.shields.io/badge/status-in_development-orange)
+> [!NOTE]
+> This project is in development. Features may change.
+
 # NoteQuiz
 
 NoteQuiz turns study notes into quiz questions with Gemini.
