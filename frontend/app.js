@@ -7,17 +7,39 @@ const scoreEl = document.getElementById("score");
 const deleteBtn = document.getElementById("delete-note");
 const generateBtn = document.getElementById("generate");
 const themeToggle = document.getElementById("theme-toggle");
+const authThemeToggle = document.getElementById("auth-theme-toggle");
+const landingThemeToggle = document.getElementById("landing-theme-toggle");
+const landing = document.getElementById("landing");
 const welcome = document.getElementById("welcome");
 const welcomeText = document.getElementById("welcome-text");
 const recentNotes = document.getElementById("recent-notes");
 const todayEl = document.getElementById("today");
+const authScreen = document.getElementById("auth-screen");
+const appShell = document.getElementById("app-shell");
+const loginForm = document.getElementById("login-form");
+const signupForm = document.getElementById("signup-form");
+const authSwitch = document.getElementById("auth-switch");
+const authStatus = document.getElementById("auth-status");
+const authTitle = document.getElementById("auth-title");
+const authLead = document.getElementById("auth-lead");
+const dashboard = document.getElementById("dashboard");
+const studyView = document.getElementById("study-view");
+const pageTitle = document.getElementById("page-title");
+const userChip = document.getElementById("user-chip");
+const dashUsername = document.getElementById("dash-username");
+const dashMail = document.getElementById("dash-mail");
+const dashCount = document.getElementById("dash-count");
+const dashRecent = document.getElementById("dash-recent");
 
 const translations = {
   tr: {
     newNote: "Yeni not",
     notes: "Notlar",
+    dashboard: "Panel",
     headlineStart: "Notunu yaz,",
     headlineEnd: "quiz’e çevir.",
+    dashHeadlineStart: "Merhaba,",
+    dashHeadlineEnd: "çalışmaya devam et.",
     note: "Not",
     delete: "Sil",
     title: "Başlık",
@@ -50,12 +72,86 @@ const translations = {
     wrong: "Yanlış",
     themeToLight: "Açık temaya geç",
     themeToDark: "Koyu temaya geç",
+    loginTitle: "Giriş yap",
+    signupTitle: "Kayıt ol",
+    loginLead: "Notlarına devam etmek için hesabına gir.",
+    signupLead: "Hesap oluştur, sonra notlarını quiz’e çevir.",
+    username: "Kullanıcı adı",
+    mail: "E-posta",
+    password: "Şifre",
+    login: "Giriş yap",
+    signup: "Kayıt ol",
+    needAccount: "Hesabın yok mu? Kayıt ol",
+    haveAccount: "Hesabın var mı? Giriş yap",
+    logout: "Çıkış",
+    account: "Hesap",
+    savedNotes: "Kayıtlı not",
+    recentNotes: "Son notlar",
+    continueStudy: "Çalışmaya devam et",
+    authRequired: "Kullanıcı adı ve şifre gerekli.",
+    signupRequired: "Kullanıcı adı, e-posta ve şifre gerekli.",
+    loginFailed: "Giriş yapılamadı.",
+    signupFailed: "Kayıt olunamadı.",
+    usernameTaken: "Bu kullanıcı adı alınmış.",
+    mailTaken: "Bu e-posta alınmış.",
+    invalidLogin: "Kullanıcı adı veya şifre hatalı.",
+    backHome: "Ana sayfaya dön",
+    navHow: "Nasıl çalışır",
+    navFeatures: "Özellikler",
+    navAbout: "Hakkında",
+    heroKicker: "Çalışma notların, quiz’e dönüşür",
+    heroTitleStart: "Notunu yaz.",
+    heroTitleEnd: "Kendini dene.",
+    heroLead: "NoteQuiz, ders notunu kaydeder ve Gemini ile çoktan seçmeli sorular üretir. Tekrar etmek yerine kendini sınarsın.",
+    heroStart: "Ücretsiz başla",
+    heroMore: "Nasıl çalıştığını gör",
+    previewNoteTitle: "Fotosentez",
+    previewNoteBody: "Bitkiler ışığı kullanarak karbondioksit ve sudan glikoz üretir.",
+    previewQuizQ: "Fotosentezde bitki ne üretir?",
+    previewOptA: "Oksijen ve glikoz",
+    previewOptB: "Sadece su",
+    previewOptC: "Toprak",
+    howKicker: "Üç adım",
+    howTitle: "Notundan quiz’e",
+    step1Title: "Notunu yaz",
+    step1Text: "Ders notunu veya çalışmak istediğin konuyu kaydet. Başlık ve içerik yeterli.",
+    step2Title: "Soru üret",
+    step2Text: "NoteQuiz notunu okur ve konuya uygun çoktan seçmeli sorular hazırlar.",
+    step3Title: "Kendini dene",
+    step3Text: "Şıkları işaretle, doğruysa gör, yanlışsa doğru cevabı öğren.",
+    featKicker: "Neden NoteQuiz",
+    featTitle: "Çalışmayı sade tutar",
+    feat1Title: "Notların bir yerde",
+    feat1Text: "Not ekle, düzenle, sil. Kaldığın yerden devam et.",
+    feat2Title: "Konuya özel sorular",
+    feat2Text: "Sorular genel bilgi değil, senin yazdığın nottan çıkar.",
+    feat3Title: "Anında geri bildirim",
+    feat3Text: "Cevabı işaretlediğin anda doğru mu yanlış mı görürsün.",
+    feat4Title: "Türkçe ve İngilizce",
+    feat4Text: "Arayüzü kendi dilinde kullan. Açık ve koyu tema da hazır.",
+    aboutKicker: "Hakkında",
+    aboutTitle: "Ezber değil, kontrol",
+    aboutText: "NoteQuiz, notunu tekrar tekrar okumak yerine kendini sınaman için yapıldı. Notunu yazarsın, sorular gelir, neyi bildiğini hemen görürsün.",
+    aboutText2: "Amaç basit: çalışmayı kısa, net ve ölçülebilir hale getirmek.",
+    faqTitle: "Sık sorulanlar",
+    faq1Q: "NoteQuiz ne işe yarar?",
+    faq1A: "Yazdığın nottan quiz soruları üretir ve cevaplarını kontrol eder.",
+    faq2Q: "Hesap gerekli mi?",
+    faq2A: "Kayıt olup giriş yaparak kendi paneline geçebilirsin.",
+    faq3Q: "Hangi dilde kullanabilirim?",
+    faq3A: "Site Türkçe ve İngilizce çalışır. Notunu da istediğin dilde yazabilirsin.",
+    ctaTitle: "İlk notunu quiz’e çevir",
+    ctaText: "Hesap oluştur, notunu yaz, soruları üret.",
+    footText: "Notunu yaz, quiz’e çevir.",
   },
   en: {
     newNote: "New note",
     notes: "Notes",
+    dashboard: "Dashboard",
     headlineStart: "Write your notes,",
     headlineEnd: "turn them into a quiz.",
+    dashHeadlineStart: "Hello,",
+    dashHeadlineEnd: "continue studying.",
     note: "Note",
     delete: "Delete",
     title: "Title",
@@ -88,6 +184,77 @@ const translations = {
     wrong: "Wrong",
     themeToLight: "Switch to light theme",
     themeToDark: "Switch to dark theme",
+    loginTitle: "Log in",
+    signupTitle: "Sign up",
+    loginLead: "Log in to continue with your notes.",
+    signupLead: "Create an account, then turn your notes into a quiz.",
+    username: "Username",
+    mail: "Email",
+    password: "Password",
+    login: "Log in",
+    signup: "Sign up",
+    needAccount: "Need an account? Sign up",
+    haveAccount: "Already have an account? Log in",
+    logout: "Log out",
+    account: "Account",
+    savedNotes: "Saved notes",
+    recentNotes: "Recent notes",
+    continueStudy: "Continue studying",
+    authRequired: "Username and password are required.",
+    signupRequired: "Username, email, and password are required.",
+    loginFailed: "Could not log in.",
+    signupFailed: "Could not sign up.",
+    usernameTaken: "This username is already taken.",
+    mailTaken: "This email is already taken.",
+    invalidLogin: "Invalid username or password.",
+    backHome: "Back to home",
+    navHow: "How it works",
+    navFeatures: "Features",
+    navAbout: "About",
+    heroKicker: "Your study notes become a quiz",
+    heroTitleStart: "Write your notes.",
+    heroTitleEnd: "Test yourself.",
+    heroLead: "NoteQuiz saves your notes and turns them into multiple-choice questions with Gemini. You check what you know instead of only rereading.",
+    heroStart: "Start free",
+    heroMore: "See how it works",
+    previewNoteTitle: "Photosynthesis",
+    previewNoteBody: "Plants use light to make glucose from carbon dioxide and water.",
+    previewQuizQ: "What does a plant produce in photosynthesis?",
+    previewOptA: "Oxygen and glucose",
+    previewOptB: "Only water",
+    previewOptC: "Soil",
+    howKicker: "Three steps",
+    howTitle: "From notes to a quiz",
+    step1Title: "Write a note",
+    step1Text: "Save a lesson note or the topic you want to study. A title and content are enough.",
+    step2Title: "Generate questions",
+    step2Text: "NoteQuiz reads your note and prepares multiple-choice questions for that topic.",
+    step3Title: "Test yourself",
+    step3Text: "Pick an option. See if you are right, or learn the correct answer.",
+    featKicker: "Why NoteQuiz",
+    featTitle: "Study stays simple",
+    feat1Title: "Notes in one place",
+    feat1Text: "Add, edit, and delete notes. Continue where you left off.",
+    feat2Title: "Questions from your note",
+    feat2Text: "Questions come from what you wrote, not from general trivia.",
+    feat3Title: "Instant feedback",
+    feat3Text: "As soon as you answer, you see whether it is correct.",
+    feat4Title: "Turkish and English",
+    feat4Text: "Use the interface in your language. Light and dark themes are ready.",
+    aboutKicker: "About",
+    aboutTitle: "Check yourself, don’t just reread",
+    aboutText: "NoteQuiz is for testing yourself instead of reading the same note again. You write the note, questions appear, and you see what you know.",
+    aboutText2: "The goal is simple: make studying short, clear, and measurable.",
+    faqTitle: "FAQ",
+    faq1Q: "What does NoteQuiz do?",
+    faq1A: "It turns your note into quiz questions and checks your answers.",
+    faq2Q: "Do I need an account?",
+    faq2A: "You can sign up and log in to open your dashboard.",
+    faq3Q: "Which languages can I use?",
+    faq3A: "The site works in Turkish and English. You can write notes in either language.",
+    ctaTitle: "Turn your first note into a quiz",
+    ctaText: "Create an account, write a note, generate questions.",
+    footText: "Write your notes, turn them into a quiz.",
   },
 };
 
@@ -100,6 +267,10 @@ let statusKey = "";
 let quizMessageKey = "quizPick";
 let saveTimer = null;
 let lastSaved = { title: "", content: "" };
+let currentUser = null;
+let authMode = "login";
+let currentView = "dashboard";
+let authStatusKey = "";
 
 function api(url, options = {}) {
   return fetch(url, { cache: "no-store", ...options });
@@ -124,10 +295,87 @@ function updateDate() {
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   localStorage.setItem("theme", theme);
-  themeToggle.setAttribute(
-    "aria-label",
-    theme === "dark" ? t("themeToLight") : t("themeToDark")
-  );
+  const label = theme === "dark" ? t("themeToLight") : t("themeToDark");
+  themeToggle.setAttribute("aria-label", label);
+  authThemeToggle.setAttribute("aria-label", label);
+  landingThemeToggle.setAttribute("aria-label", label);
+}
+
+function setAuthMode(mode) {
+  authMode = mode === "signup" ? "signup" : "login";
+  loginForm.hidden = authMode !== "login";
+  signupForm.hidden = authMode !== "signup";
+  authTitle.dataset.i18n = authMode === "login" ? "loginTitle" : "signupTitle";
+  authLead.dataset.i18n = authMode === "login" ? "loginLead" : "signupLead";
+  authSwitch.dataset.i18n = authMode === "login" ? "needAccount" : "haveAccount";
+  authTitle.textContent = t(authTitle.dataset.i18n);
+  authLead.textContent = t(authLead.dataset.i18n);
+  authSwitch.textContent = t(authSwitch.dataset.i18n);
+  setAuthStatus("");
+}
+
+function setAuthStatus(key) {
+  authStatusKey = key;
+  authStatus.textContent = key ? t(key) : "";
+}
+
+function showLanding() {
+  currentUser = null;
+  landing.hidden = false;
+  authScreen.hidden = true;
+  appShell.hidden = true;
+}
+
+function showAuth(mode = "login") {
+  currentUser = null;
+  landing.hidden = true;
+  authScreen.hidden = false;
+  appShell.hidden = true;
+  setAuthMode(mode);
+}
+
+function showApp() {
+  landing.hidden = true;
+  authScreen.hidden = true;
+  appShell.hidden = false;
+  userChip.textContent = currentUser ? currentUser.username : "";
+  dashUsername.textContent = currentUser ? currentUser.username : "";
+  dashMail.textContent = currentUser ? currentUser.mail : "";
+}
+
+function showDashboard() {
+  currentView = "dashboard";
+  dashboard.hidden = false;
+  studyView.hidden = true;
+  pageTitle.innerHTML = `<span>${t("dashHeadlineStart")}</span> <span>${escapeHtml(currentUser ? currentUser.username : "")}</span>`;
+  renderDashboard();
+}
+
+function showStudy() {
+  currentView = "study";
+  dashboard.hidden = true;
+  studyView.hidden = false;
+  pageTitle.innerHTML = `<span data-i18n="headlineStart">${t("headlineStart")}</span> <span data-i18n="headlineEnd">${t("headlineEnd")}</span>`;
+}
+
+function renderDashboard() {
+  dashCount.textContent = String(notes.length);
+  dashRecent.innerHTML = "";
+  if (!notes.length) {
+    dashRecent.innerHTML = `<p class="dash-mail">${t("noNotes")}</p>`;
+    return;
+  }
+  notes.slice(0, 6).forEach((note) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "recent-note";
+    button.textContent = note.title;
+    button.addEventListener("click", () => {
+      showStudy();
+      openNote(note.id);
+    });
+    dashRecent.appendChild(button);
+  });
 }
 
 function applyLanguage(lang) {
@@ -147,9 +395,11 @@ function applyLanguage(lang) {
 
   updateDate();
   applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  setAuthMode(authMode);
   renderNotes();
 
   if (statusKey) noteStatus.textContent = t(statusKey);
+  if (authStatusKey) authStatus.textContent = t(authStatusKey);
   if (quizBox.classList.contains("quiz-empty") && quizMessageKey) {
     quizBox.textContent = t(quizMessageKey);
   }
@@ -159,6 +409,7 @@ function applyLanguage(lang) {
   document.querySelectorAll(".result.bad").forEach((el) => {
     el.textContent = wrongResultText(el.dataset.answer || "");
   });
+  if (currentUser && currentView === "dashboard") showDashboard();
 }
 
 function wrongResultText(answer) {
@@ -167,10 +418,14 @@ function wrongResultText(answer) {
 
 applyTheme(localStorage.getItem("theme") === "dark" ? "dark" : "light");
 
-themeToggle.addEventListener("click", () => {
+function toggleTheme() {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   applyTheme(next);
-});
+}
+
+themeToggle.addEventListener("click", toggleTheme);
+authThemeToggle.addEventListener("click", toggleTheme);
+landingThemeToggle.addEventListener("click", toggleTheme);
 
 document.querySelectorAll(".lang-toggle button").forEach((button) => {
   button.addEventListener("click", () => applyLanguage(button.dataset.lang));
@@ -206,6 +461,7 @@ function updateWelcome() {
 function renderNotes() {
   noteList.innerHTML = "";
   updateWelcome();
+  renderDashboard();
   if (!notes.length) {
     noteList.innerHTML = `<p class="side-label">${t("noNotes")}</p>`;
     return;
@@ -217,7 +473,10 @@ function renderNotes() {
     button.type = "button";
     button.className = "note-item" + (note.id === currentId ? " active" : "");
     button.innerHTML = `<span class="note-icon">▤</span><span><strong>${escapeHtml(note.title)}</strong><small>${escapeHtml(note.content)}</small></span>`;
-    button.addEventListener("click", () => openNote(note.id));
+    button.addEventListener("click", () => {
+      showStudy();
+      openNote(note.id);
+    });
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "note-delete";
@@ -269,6 +528,7 @@ function resetQuiz(key) {
 }
 
 function startNewNote() {
+  showStudy();
   clearTimeout(saveTimer);
   currentId = null;
   titleInput.value = "";
@@ -288,6 +548,7 @@ async function openNote(id) {
     return;
   }
   const note = await response.json();
+  showStudy();
   clearTimeout(saveTimer);
   currentId = note.id;
   titleInput.value = note.title;
@@ -399,6 +660,69 @@ function scheduleSave() {
   }, 700);
 }
 
+async function enterApp(user) {
+  currentUser = user;
+  showApp();
+  showDashboard();
+  await loadNotes();
+}
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const username = document.getElementById("login-username").value.trim();
+  const password = document.getElementById("login-password").value;
+  if (!username || !password) {
+    setAuthStatus("authRequired");
+    return;
+  }
+  loginForm.reset();
+  await enterApp({ username, mail: "" });
+});
+
+signupForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const username = document.getElementById("signup-username").value.trim();
+  const mail = document.getElementById("signup-mail").value.trim();
+  const password = document.getElementById("signup-password").value;
+  if (!username || !mail || !password) {
+    setAuthStatus("signupRequired");
+    return;
+  }
+  signupForm.reset();
+  await enterApp({ username, mail });
+});
+
+authSwitch.addEventListener("click", () => {
+  setAuthMode(authMode === "login" ? "signup" : "login");
+});
+
+document.getElementById("logout").addEventListener("click", () => {
+  notes = [];
+  currentId = null;
+  showLanding();
+});
+
+document.getElementById("land-login").addEventListener("click", () => showAuth("login"));
+document.getElementById("land-signup").addEventListener("click", () => showAuth("signup"));
+document.getElementById("hero-start").addEventListener("click", () => showAuth("signup"));
+document.getElementById("cta-start").addEventListener("click", () => showAuth("signup"));
+document.getElementById("auth-home").addEventListener("click", showLanding);
+document.getElementById("auth-back").addEventListener("click", showLanding);
+
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) entry.target.classList.add("is-visible");
+  });
+}, { threshold: 0.16 });
+
+document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+document.getElementById("open-dashboard").addEventListener("click", showDashboard);
+document.getElementById("dash-study").addEventListener("click", () => {
+  if (notes.length) openNote(notes[0].id);
+  else startNewNote();
+});
+
 titleInput.addEventListener("input", scheduleSave);
 contentInput.addEventListener("input", scheduleSave);
 
@@ -429,7 +753,4 @@ deleteBtn.addEventListener("click", () => {
 document.getElementById("new-note").addEventListener("click", startNewNote);
 
 applyLanguage(currentLang);
-
-loadNotes().catch(() => {
-  noteList.innerHTML = `<p class="side-label">${t("notesLoadFailed")}</p>`;
-});
+showLanding();

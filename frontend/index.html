@@ -13,16 +13,244 @@
       document.documentElement.lang = "en";
     }
   </script>
-  <link rel="stylesheet" href="/static/style.css?v=30" />
+  <link rel="stylesheet" href="/static/style.css?v=36" />
 </head>
 <body>
-  <div class="shell">
+  <div class="landing" id="landing">
+    <header class="land-nav">
+      <a class="brand" href="#top">
+        <img class="brand-mark light-only" src="/brand/logo.svg?v=6" alt="" />
+        <img class="brand-mark dark-only" src="/brand/logo-dark.svg?v=2" alt="" />
+        <span>NoteQuiz</span>
+      </a>
+      <nav class="land-links">
+        <a href="#how" data-i18n="navHow">Nasıl çalışır</a>
+        <a href="#features" data-i18n="navFeatures">Özellikler</a>
+        <a href="#about" data-i18n="navAbout">Hakkında</a>
+      </nav>
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" data-lang="tr">TR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button class="theme-toggle" id="landing-theme-toggle" type="button" aria-label="Koyu temaya geç">
+          <span class="theme-face">
+            <svg class="theme-icon theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15.2 3.2a8.8 8.8 0 1 0 5.6 15.2 7.2 7.2 0 0 1-5.6-15.2Z"/>
+            </svg>
+            <svg class="theme-icon theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>
+            </svg>
+          </span>
+        </button>
+        <button class="ghost" id="land-login" type="button" data-i18n="login">Giriş yap</button>
+        <button class="primary land-cta" id="land-signup" type="button">
+          <span class="btn-glow" aria-hidden="true"></span>
+          <span class="btn-face" data-i18n="signup">Kayıt ol</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow reveal" data-i18n="heroKicker">Çalışma notların, quiz’e dönüşür</p>
+        <h1 class="reveal"><span data-i18n="heroTitleStart">Notunu yaz.</span> <span data-i18n="heroTitleEnd">Kendini dene.</span></h1>
+        <p class="hero-lead reveal" data-i18n="heroLead">NoteQuiz, ders notunu kaydeder ve Gemini ile çoktan seçmeli sorular üretir. Tekrar etmek yerine kendini sınarsın.</p>
+        <div class="hero-actions reveal">
+          <button class="primary" id="hero-start" type="button">
+            <span class="btn-glow" aria-hidden="true"></span>
+            <span class="btn-face" data-i18n="heroStart">Ücretsiz başla</span>
+          </button>
+          <a class="hero-more" href="#how" data-i18n="heroMore">Nasıl çalıştığını gör</a>
+        </div>
+      </div>
+      <div class="hero-preview reveal" aria-hidden="true">
+        <article class="preview-card preview-note">
+          <p class="preview-label" data-i18n="note">Not</p>
+          <strong data-i18n="previewNoteTitle">Fotosentez</strong>
+          <p data-i18n="previewNoteBody">Bitkiler ışığı kullanarak karbondioksit ve sudan glikoz üretir.</p>
+        </article>
+        <article class="preview-card preview-quiz">
+          <p class="preview-label">Quiz</p>
+          <strong data-i18n="previewQuizQ">Fotosentezde bitki ne üretir?</strong>
+          <span class="preview-option is-correct" data-i18n="previewOptA">Oksijen ve glikoz</span>
+          <span class="preview-option" data-i18n="previewOptB">Sadece su</span>
+          <span class="preview-option" data-i18n="previewOptC">Toprak</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="land-section" id="how">
+      <p class="eyebrow reveal" data-i18n="howKicker">Üç adım</p>
+      <h2 class="reveal" data-i18n="howTitle">Notundan quiz’e</h2>
+      <div class="step-grid">
+        <article class="card reveal">
+          <span class="step-num">1</span>
+          <h3 data-i18n="step1Title">Notunu yaz</h3>
+          <p data-i18n="step1Text">Ders notunu veya çalışmak istediğin konuyu kaydet. Başlık ve içerik yeterli.</p>
+        </article>
+        <article class="card reveal">
+          <span class="step-num">2</span>
+          <h3 data-i18n="step2Title">Soru üret</h3>
+          <p data-i18n="step2Text">NoteQuiz notunu okur ve konuya uygun çoktan seçmeli sorular hazırlar.</p>
+        </article>
+        <article class="card reveal">
+          <span class="step-num">3</span>
+          <h3 data-i18n="step3Title">Kendini dene</h3>
+          <p data-i18n="step3Text">Şıkları işaretle, doğruysa gör, yanlışsa doğru cevabı öğren.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="land-section" id="features">
+      <p class="eyebrow reveal" data-i18n="featKicker">Neden NoteQuiz</p>
+      <h2 class="reveal" data-i18n="featTitle">Çalışmayı sade tutar</h2>
+      <div class="feat-grid">
+        <article class="card reveal">
+          <h3 data-i18n="feat1Title">Notların bir yerde</h3>
+          <p data-i18n="feat1Text">Not ekle, düzenle, sil. Kaldığın yerden devam et.</p>
+        </article>
+        <article class="card reveal">
+          <h3 data-i18n="feat2Title">Konuya özel sorular</h3>
+          <p data-i18n="feat2Text">Sorular genel bilgi değil, senin yazdığın nottan çıkar.</p>
+        </article>
+        <article class="card reveal">
+          <h3 data-i18n="feat3Title">Anında geri bildirim</h3>
+          <p data-i18n="feat3Text">Cevabı işaretlediğin anda doğru mu yanlış mı görürsün.</p>
+        </article>
+        <article class="card reveal">
+          <h3 data-i18n="feat4Title">Türkçe ve İngilizce</h3>
+          <p data-i18n="feat4Text">Arayüzü kendi dilinde kullan. Açık ve koyu tema da hazır.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="land-section about" id="about">
+      <div class="about-copy reveal">
+        <p class="eyebrow" data-i18n="aboutKicker">Hakkında</p>
+        <h2 data-i18n="aboutTitle">Ezber değil, kontrol</h2>
+        <p data-i18n="aboutText">NoteQuiz, notunu tekrar tekrar okumak yerine kendini sınaman için yapıldı. Notunu yazarsın, sorular gelir, neyi bildiğini hemen görürsün.</p>
+        <p data-i18n="aboutText2">Amaç basit: çalışmayı kısa, net ve ölçülebilir hale getirmek.</p>
+      </div>
+      <aside class="card about-card reveal">
+        <h3 data-i18n="faqTitle">Sık sorulanlar</h3>
+        <details>
+          <summary data-i18n="faq1Q">NoteQuiz ne işe yarar?</summary>
+          <p data-i18n="faq1A">Yazdığın nottan quiz soruları üretir ve cevaplarını kontrol eder.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq2Q">Hesap gerekli mi?</summary>
+          <p data-i18n="faq2A">Kayıt olup giriş yaparak kendi paneline geçebilirsin.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq3Q">Hangi dilde kullanabilirim?</summary>
+          <p data-i18n="faq3A">Site Türkçe ve İngilizce çalışır. Notunu da istediğin dilde yazabilirsin.</p>
+        </details>
+      </aside>
+    </section>
+
+    <section class="land-cta-band reveal">
+      <h2 data-i18n="ctaTitle">İlk notunu quiz’e çevir</h2>
+      <p data-i18n="ctaText">Hesap oluştur, notunu yaz, soruları üret.</p>
+      <button class="primary" id="cta-start" type="button">
+        <span class="btn-glow" aria-hidden="true"></span>
+        <span class="btn-face" data-i18n="heroStart">Ücretsiz başla</span>
+      </button>
+    </section>
+
+    <footer class="land-foot">
+      <div class="brand">
+        <img class="brand-mark light-only" src="/brand/logo.svg?v=6" alt="" />
+        <img class="brand-mark dark-only" src="/brand/logo-dark.svg?v=2" alt="" />
+        <span>NoteQuiz</span>
+      </div>
+      <p data-i18n="footText">Notunu yaz, quiz’e çevir.</p>
+      <p class="foot-copy">© 2026 NoteQuiz</p>
+    </footer>
+  </div>
+
+  <section class="auth-screen" id="auth-screen" hidden>
+    <div class="auth-card">
+      <div class="auth-top">
+        <button class="brand brand-btn" id="auth-home" type="button">
+          <img class="brand-mark light-only" src="/brand/logo.svg?v=6" alt="" />
+          <img class="brand-mark dark-only" src="/brand/logo-dark.svg?v=2" alt="" />
+          <span>NoteQuiz</span>
+        </button>
+        <div class="header-actions">
+          <div class="lang-toggle" role="group" aria-label="Language">
+            <button type="button" data-lang="tr">TR</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+          <button class="theme-toggle" id="auth-theme-toggle" type="button" aria-label="Koyu temaya geç">
+            <span class="theme-face">
+              <svg class="theme-icon theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.2 3.2a8.8 8.8 0 1 0 5.6 15.2 7.2 7.2 0 0 1-5.6-15.2Z"/>
+              </svg>
+              <svg class="theme-icon theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <h1 id="auth-title" data-i18n="loginTitle">Giriş yap</h1>
+      <p class="auth-lead" id="auth-lead" data-i18n="loginLead">Notlarına devam etmek için hesabına gir.</p>
+
+      <form id="login-form">
+        <label>
+          <span data-i18n="username">Kullanıcı adı</span>
+          <input id="login-username" type="text" autocomplete="username" />
+        </label>
+        <label>
+          <span data-i18n="password">Şifre</span>
+          <input id="login-password" type="password" autocomplete="current-password" />
+        </label>
+        <button class="primary auth-submit" type="submit">
+          <span class="btn-glow" aria-hidden="true"></span>
+          <span class="btn-face" data-i18n="login">Giriş yap</span>
+        </button>
+      </form>
+
+      <form id="signup-form" hidden>
+        <label>
+          <span data-i18n="username">Kullanıcı adı</span>
+          <input id="signup-username" type="text" autocomplete="username" />
+        </label>
+        <label>
+          <span data-i18n="mail">E-posta</span>
+          <input id="signup-mail" type="email" autocomplete="email" />
+        </label>
+        <label>
+          <span data-i18n="password">Şifre</span>
+          <input id="signup-password" type="password" autocomplete="new-password" />
+        </label>
+        <button class="primary auth-submit" type="submit">
+          <span class="btn-glow" aria-hidden="true"></span>
+          <span class="btn-face" data-i18n="signup">Kayıt ol</span>
+        </button>
+      </form>
+
+      <p class="status" id="auth-status"></p>
+      <button class="ghost auth-switch" id="auth-switch" type="button" data-i18n="needAccount">Hesabın yok mu? Kayıt ol</button>
+      <button class="ghost auth-switch" id="auth-back" type="button" data-i18n="backHome">Ana sayfaya dön</button>
+    </div>
+  </section>
+
+  <div class="shell" id="app-shell" hidden>
     <aside class="sidebar">
       <div class="brand">
         <img class="brand-mark light-only" src="/brand/logo.svg?v=6" alt="" />
         <img class="brand-mark dark-only" src="/brand/logo-dark.svg?v=2" alt="" />
         <span>NoteQuiz</span>
       </div>
+      <button class="create" id="open-dashboard" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z"/></svg>
+        <span data-i18n="dashboard">Panel</span>
+      </button>
       <button class="create" id="new-note" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         <span data-i18n="newNote">Yeni not</span>
@@ -35,9 +263,10 @@
       <header class="top">
         <div>
           <p class="eyebrow" id="today"></p>
-          <h1><span data-i18n="headlineStart">Notunu yaz,</span> <span data-i18n="headlineEnd">quiz’e çevir.</span></h1>
+          <h1 id="page-title"><span data-i18n="headlineStart">Notunu yaz,</span> <span data-i18n="headlineEnd">quiz’e çevir.</span></h1>
         </div>
         <div class="header-actions">
+        <span class="user-chip" id="user-chip"></span>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button type="button" data-lang="tr">TR</button>
           <button type="button" data-lang="en">EN</button>
@@ -54,9 +283,36 @@
             </svg>
           </span>
         </button>
+        <button class="ghost" id="logout" type="button" data-i18n="logout">Çıkış</button>
         </div>
       </header>
 
+      <section class="dashboard" id="dashboard">
+        <div class="dash-grid">
+          <article class="card">
+            <p class="side-label" data-i18n="account">Hesap</p>
+            <h2 id="dash-username"></h2>
+            <p class="dash-mail" id="dash-mail"></p>
+          </article>
+          <article class="card">
+            <p class="side-label" data-i18n="notes">Notlar</p>
+            <h2 id="dash-count">0</h2>
+            <p class="dash-mail" data-i18n="savedNotes">Kayıtlı not</p>
+          </article>
+        </div>
+        <article class="card dash-notes">
+          <div class="card-head">
+            <h2 data-i18n="recentNotes">Son notlar</h2>
+            <button class="primary" id="dash-study" type="button">
+              <span class="btn-glow" aria-hidden="true"></span>
+              <span class="btn-face" data-i18n="continueStudy">Çalışmaya devam et</span>
+            </button>
+          </div>
+          <div class="recent-notes" id="dash-recent"></div>
+        </article>
+      </section>
+
+      <section id="study-view" hidden>
       <section class="grid">
         <article class="card note-card">
           <div class="card-head">
@@ -94,8 +350,9 @@
         <p id="welcome-text">Soldan bir not seç veya yeni not yaz. Sonra soru üret.</p>
         <div class="recent-notes" id="recent-notes"></div>
       </section>
+      </section>
     </main>
   </div>
-  <script src="/static/app.js?v=20"></script>
+  <script src="/static/app.js?v=24"></script>
 </body>
 </html>
