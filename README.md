@@ -17,18 +17,19 @@ This is a project I am building to ship.
 - [x] Save, list, get, update, and delete notes
 - [x] Generate quiz questions from a note with Gemini and save them
 - [x] List questions for a note and check a submitted answer
-- [ ] Authentication and tests
-- [ ] Deployment
+- [x] Signup, login, JWT authentication, and current-user endpoint
+- [x] Notes and questions belong to the logged-in user
+- [x] Deployment
+- [ ] Tests
 
 The frontend was built with AI.
 
+## Live site
 
-## Run
-
-uv run uvicorn backend.app.main:app --reload
+https://notequiz.onrender.com/app
 
 ## Tech stack
 
-Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Google Gemini, uv, HTML, CSS, JavaScript
+Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Google Gemini, PyJWT, uv, HTML, CSS, JavaScript
 
 
