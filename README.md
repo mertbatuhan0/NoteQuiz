@@ -22,6 +22,7 @@ This is a project I am building to ship.
 - [x] Deployment
 - [ ] Tests
 
+> [!NOTE]
 The frontend was built with AI.
 
 ## Live site
