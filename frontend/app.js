@@ -9,6 +9,14 @@ const generateBtn = document.getElementById("generate");
 const themeToggle = document.getElementById("theme-toggle");
 const authThemeToggle = document.getElementById("auth-theme-toggle");
 const landingThemeToggle = document.getElementById("landing-theme-toggle");
+const trialThemeToggle = document.getElementById("trial-theme-toggle");
+const trialScreen = document.getElementById("trial-screen");
+const trialContent = document.getElementById("trial-content");
+const trialGenerateBtn = document.getElementById("trial-generate");
+const trialQuiz = document.getElementById("trial-quiz");
+const trialScore = document.getElementById("trial-score");
+const trialStatus = document.getElementById("trial-status");
+const trialCta = document.getElementById("trial-cta");
 const landing = document.getElementById("landing");
 const welcome = document.getElementById("welcome");
 const welcomeText = document.getElementById("welcome-text");
@@ -99,6 +107,16 @@ const translations = {
     navHow: "Nasıl çalışır",
     navFeatures: "Özellikler",
     navAbout: "Hakkında",
+    navTry: "Dene",
+    trialKicker: "Tek deneme",
+    trialTitle: "Dene",
+    trialLead: "Kısa bir not yaz. Soru üretmek için bir hakkın var.",
+    trialPlaceholder: "Denemek için kısa bir not yaz.",
+    trialQuizPick: "Notunu yaz ve bir kez soru üret.",
+    trialShort: "Denemek için biraz daha uzun bir not yaz.",
+    trialUsed: "Deneme hakkın kullanıldı.",
+    trialDone: "Deneme hakkın bitti. Notlarını kaydetmek için hesap oluştur.",
+    trialGenerating: "Sorular üretiliyor...",
     heroKicker: "Çalışma notların, quiz’e dönüşür",
     heroTitleStart: "Notunu yaz.",
     heroTitleEnd: "Kendini dene.",
@@ -211,6 +229,16 @@ const translations = {
     navHow: "How it works",
     navFeatures: "Features",
     navAbout: "About",
+    navTry: "Try",
+    trialKicker: "One try",
+    trialTitle: "Try",
+    trialLead: "Write a short note. You get one chance to generate questions.",
+    trialPlaceholder: "Write a short note to try it.",
+    trialQuizPick: "Write your note and generate questions once.",
+    trialShort: "Write a slightly longer note to try it.",
+    trialUsed: "Your trial has already been used.",
+    trialDone: "Your trial is over. Create an account to save your notes.",
+    trialGenerating: "Generating questions...",
     heroKicker: "Your study notes become a quiz",
     heroTitleStart: "Write your notes.",
     heroTitleEnd: "Test yourself.",
@@ -334,6 +362,7 @@ function applyTheme(theme) {
   themeToggle.setAttribute("aria-label", label);
   authThemeToggle.setAttribute("aria-label", label);
   landingThemeToggle.setAttribute("aria-label", label);
+  trialThemeToggle.setAttribute("aria-label", label);
 }
 
 function setAuthMode(mode) {
@@ -356,19 +385,30 @@ function setAuthStatus(key) {
 
 function showLanding() {
   landing.hidden = false;
+  trialScreen.hidden = true;
   authScreen.hidden = true;
   appShell.hidden = true;
 }
 
 function showAuth(mode = "login") {
   landing.hidden = true;
+  trialScreen.hidden = true;
   authScreen.hidden = false;
   appShell.hidden = true;
   setAuthMode(mode);
 }
 
+function showTrial() {
+  landing.hidden = true;
+  trialScreen.hidden = false;
+  authScreen.hidden = true;
+  appShell.hidden = true;
+  syncTrialState();
+}
+
 function showApp() {
   landing.hidden = true;
+  trialScreen.hidden = true;
   authScreen.hidden = true;
   appShell.hidden = false;
   userChip.textContent = currentUser ? currentUser.username : "";
@@ -433,6 +473,10 @@ function applyLanguage(lang) {
 
   if (statusKey) noteStatus.textContent = t(statusKey);
   if (authStatusKey) authStatus.textContent = t(authStatusKey);
+  if (trialStatusKey) trialStatus.textContent = t(trialStatusKey);
+  if (!trialScreen.hidden && !trialQuiz.querySelector(".question")) {
+    trialQuiz.textContent = trialUsed() ? t("trialUsed") : t("trialQuizPick");
+  }
   if (quizBox.classList.contains("quiz-empty") && quizMessageKey) {
     quizBox.textContent = t(quizMessageKey);
   }
@@ -459,6 +503,7 @@ function toggleTheme() {
 themeToggle.addEventListener("click", toggleTheme);
 authThemeToggle.addEventListener("click", toggleTheme);
 landingThemeToggle.addEventListener("click", toggleTheme);
+trialThemeToggle.addEventListener("click", toggleTheme);
 
 document.querySelectorAll(".lang-toggle button").forEach((button) => {
   button.addEventListener("click", () => applyLanguage(button.dataset.lang));
@@ -768,6 +813,112 @@ document.getElementById("logout").addEventListener("click", () => {
   currentId = null;
   clearSession();
   showLanding();
+});
+
+const TRIAL_KEY = "notequiz_trial_used";
+let trialAnswered = 0;
+let trialCorrect = 0;
+let trialStatusKey = "";
+
+function trialUsed() {
+  return localStorage.getItem(TRIAL_KEY) === "1";
+}
+
+function setTrialStatus(key) {
+  trialStatusKey = key;
+  trialStatus.textContent = key ? t(key) : "";
+}
+
+function syncTrialState() {
+  const used = trialUsed();
+  trialGenerateBtn.disabled = used;
+  trialContent.disabled = used;
+  trialCta.hidden = !used;
+  if (used && !trialQuiz.querySelector(".question")) {
+    trialQuiz.className = "quiz-empty";
+    trialQuiz.textContent = t("trialUsed");
+    setTrialStatus("trialUsed");
+  }
+}
+
+function updateTrialScore() {
+  trialScore.textContent = `${trialCorrect} / ${trialAnswered}`;
+}
+
+function renderTrialQuestions(questions) {
+  trialAnswered = 0;
+  trialCorrect = 0;
+  updateTrialScore();
+  trialQuiz.className = "";
+  trialQuiz.innerHTML = "";
+  questions.forEach((item, index) => {
+    const block = document.createElement("div");
+    block.className = "question";
+    const title = document.createElement("p");
+    title.textContent = `${index + 1}. ${item.question}`;
+    block.appendChild(title);
+    item.options.forEach((option) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "option";
+      button.textContent = option;
+      button.addEventListener("click", () => {
+        if (block.dataset.done) return;
+        block.querySelectorAll(".option").forEach((el) => el.classList.remove("selected"));
+        button.classList.add("selected");
+        const ok = option === item.answer;
+        block.dataset.done = "1";
+        button.classList.add(ok ? "correct" : "wrong");
+        const result = block.querySelector(".result");
+        result.dataset.answer = ok ? "" : item.answer;
+        result.textContent = ok ? t("correct") : wrongResultText(item.answer);
+        result.className = "result " + (ok ? "ok" : "bad");
+        trialAnswered += 1;
+        if (ok) trialCorrect += 1;
+        updateTrialScore();
+      });
+      block.appendChild(button);
+    });
+    const result = document.createElement("p");
+    result.className = "result";
+    block.appendChild(result);
+    trialQuiz.appendChild(block);
+  });
+}
+
+document.getElementById("land-try").addEventListener("click", showTrial);
+document.getElementById("trial-home").addEventListener("click", showLanding);
+document.getElementById("trial-back").addEventListener("click", showLanding);
+document.getElementById("trial-signup").addEventListener("click", () => showAuth("signup"));
+
+trialGenerateBtn.addEventListener("click", async () => {
+  if (trialUsed()) {
+    syncTrialState();
+    return;
+  }
+  const content = trialContent.value.trim();
+  if (content.length < 20) {
+    setTrialStatus("trialShort");
+    return;
+  }
+  trialGenerateBtn.disabled = true;
+  trialQuiz.className = "quiz-empty";
+  trialQuiz.textContent = t("trialGenerating");
+  setTrialStatus("");
+  const response = await fetch("/trial/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content }),
+  });
+  if (!response.ok) {
+    trialGenerateBtn.disabled = false;
+    trialQuiz.textContent = t("generateFailed");
+    setTrialStatus("generateFailed");
+    return;
+  }
+  localStorage.setItem(TRIAL_KEY, "1");
+  renderTrialQuestions(await response.json());
+  syncTrialState();
 });
 
 document.getElementById("land-login").addEventListener("click", () => showAuth("login"));

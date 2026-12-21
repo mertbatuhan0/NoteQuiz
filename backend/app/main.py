@@ -9,7 +9,7 @@ from backend.app.auth import hash_password, verify_password,create_access_token,
 from backend.app.database import engine, Base, get_db
 from backend.app.models import Notes, Questions, Users
 from backend.app.llm import generate_questions
-from backend.app.schemas import NoteCreate, SubmittedAnswers, NoteUpdate, NoteResponse, QuestionResponse, UserCreate,UserResponse, UserLogin, TokenResponse
+from backend.app.schemas import NoteCreate, SubmittedAnswers, NoteUpdate, NoteResponse, QuestionResponse, UserCreate,UserResponse, UserLogin, TokenResponse, TrialRequest
 
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
@@ -32,6 +32,17 @@ async def no_store_api(request, call_next):
 @app.get("/app")
 async def serve_app():
     return FileResponse(FRONTEND_DIR / "index.html")
+
+
+@app.post("/trial/generate")
+async def trial_generate(payload: TrialRequest):
+    content = payload.content.strip()
+    if len(content) < 20:
+        raise HTTPException(status_code=400, detail="Note is too short")
+    try:
+        return generate_questions(content)
+    except Exception:
+        raise HTTPException(status_code=502, detail="Questions could not be generated")
 
 
 @app.get("/notes")

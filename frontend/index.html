@@ -13,7 +13,7 @@
       document.documentElement.lang = "en";
     }
   </script>
-  <link rel="stylesheet" href="/static/style.css?v=36" />
+  <link rel="stylesheet" href="/static/style.css?v=38" />
 </head>
 <body>
   <div class="landing" id="landing">
@@ -27,6 +27,7 @@
         <a href="#how" data-i18n="navHow">Nasıl çalışır</a>
         <a href="#features" data-i18n="navFeatures">Özellikler</a>
         <a href="#about" data-i18n="navAbout">Hakkında</a>
+        <button class="land-link-btn" id="land-try" type="button" data-i18n="navTry">Dene</button>
       </nav>
       <div class="header-actions">
         <div class="lang-toggle" role="group" aria-label="Language">
@@ -169,6 +170,71 @@
       <p class="foot-copy">© 2026 NoteQuiz</p>
     </footer>
   </div>
+
+  <section class="trial-screen" id="trial-screen" hidden>
+    <header class="land-nav">
+      <button class="brand brand-btn" id="trial-home" type="button">
+        <img class="brand-mark light-only" src="/brand/logo.svg?v=6" alt="" />
+        <img class="brand-mark dark-only" src="/brand/logo-dark.svg?v=2" alt="" />
+        <span>NoteQuiz</span>
+      </button>
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" data-lang="tr">TR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button class="theme-toggle" id="trial-theme-toggle" type="button" aria-label="Koyu temaya geç">
+          <span class="theme-face">
+            <svg class="theme-icon theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15.2 3.2a8.8 8.8 0 1 0 5.6 15.2 7.2 7.2 0 0 1-5.6-15.2Z"/>
+            </svg>
+            <svg class="theme-icon theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>
+            </svg>
+          </span>
+        </button>
+        <button class="ghost" id="trial-back" type="button" data-i18n="backHome">Ana sayfaya dön</button>
+      </div>
+    </header>
+    <div class="trial-wrap">
+      <p class="eyebrow" data-i18n="trialKicker">Tek deneme</p>
+      <h1 data-i18n="trialTitle">Dene</h1>
+      <p class="trial-lead" data-i18n="trialLead">Kısa bir not yaz. Soru üretmek için bir hakkın var.</p>
+      <section class="grid">
+        <article class="card note-card">
+          <div class="card-head">
+            <h2><span class="card-icon">✎</span><span data-i18n="note">Not</span></h2>
+          </div>
+          <label>
+            <span data-i18n="content">İçerik</span>
+            <textarea id="trial-content" rows="10" placeholder="Denemek için kısa bir not yaz." data-i18n-placeholder="trialPlaceholder"></textarea>
+          </label>
+          <div class="actions">
+            <button class="primary" id="trial-generate" type="button">
+              <span class="btn-glow" aria-hidden="true"></span>
+              <span class="btn-face" data-i18n="generate">Soru üret</span>
+            </button>
+          </div>
+          <p class="status" id="trial-status"></p>
+        </article>
+        <article class="card quiz-card">
+          <div class="card-head">
+            <h2><span class="card-icon">?</span>Quiz</h2>
+            <span class="pill" id="trial-score">0 / 0</span>
+          </div>
+          <div id="trial-quiz" class="quiz-empty" data-i18n="trialQuizPick">Notunu yaz ve bir kez soru üret.</div>
+        </article>
+      </section>
+      <div class="trial-cta" id="trial-cta" hidden>
+        <p data-i18n="trialDone">Deneme hakkın bitti. Notlarını kaydetmek için hesap oluştur.</p>
+        <button class="primary" id="trial-signup" type="button">
+          <span class="btn-glow" aria-hidden="true"></span>
+          <span class="btn-face" data-i18n="signup">Kayıt ol</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
   <section class="auth-screen" id="auth-screen" hidden>
     <div class="auth-card">
@@ -353,6 +419,6 @@
       </section>
     </main>
   </div>
-  <script src="/static/app.js?v=25"></script>
+  <script src="/static/app.js?v=27"></script>
 </body>
 </html>

@@ -20,6 +20,9 @@ class NoteResponse(BaseModel):
 class SubmittedAnswers(BaseModel):
     answer: str
 
+class TrialRequest(BaseModel):
+    content: str
+
 class QuestionResponse(BaseModel):
     id: int
     note_id: int
