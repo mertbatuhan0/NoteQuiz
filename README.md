@@ -19,7 +19,7 @@ This is a project I am building to ship.
 - [x] List questions for a note and check a submitted answer
 - [x] Signup, login, JWT authentication, and current-user endpoint
 - [x] Notes and questions belong to the logged-in user
-- [x] Deployment
+- [ ] Deployment
 - [ ] Tests
 
 > [!NOTE]
