@@ -27,7 +27,7 @@ The frontend was built with AI.
 
 ## Live site
 
-https://notequiz.onrender.com/app
+SOON....
 
 ## Tech stack
 
